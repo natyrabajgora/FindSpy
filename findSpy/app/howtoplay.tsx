@@ -1,13 +1,12 @@
-
 import React from "react";
 import {
   SafeAreaView,
   View,
   Text,
   StyleSheet,
-  Pressable,
   StatusBar,
   ScrollView,
+  TouchableOpacity,
 } from "react-native";
 import { router } from "expo-router";
 
@@ -28,9 +27,14 @@ export default function HowToPlay() {
           🏆 Nëse grupi e gjen – fitojnë ata. Përndryshe, fiton SPIU!
         </Text>
 
-        <Pressable style={styles.btn} onPress={() => router.back()}>
+        {/* BACK BUTTON WITH FADE */}
+        <TouchableOpacity
+          style={styles.btn}
+          activeOpacity={0.7}
+          onPress={() => router.back()}
+        >
           <Text style={styles.btnText}>← BACK TO HOME</Text>
-        </Pressable>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );

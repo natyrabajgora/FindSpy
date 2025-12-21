@@ -1,5 +1,5 @@
 import React from "react";
-import { SafeAreaView, View, Text, Pressable, StyleSheet } from "react-native";
+import { SafeAreaView, View, Text, Pressable, StyleSheet, Image } from "react-native";
 import { useLocalSearchParams, Link } from "expo-router";
 
 export default function RevealScreen() {
@@ -8,7 +8,7 @@ export default function RevealScreen() {
   const profiles = React.useMemo(() => {
     if (!params.playerProfiles) return [];
     try {
-      return JSON.parse(params.playerProfiles) as { name?: string }[];
+       return JSON.parse(params.playerProfiles) as { name?: string; photoUri?: string }[];
     } catch {
       return [];
     }
@@ -23,11 +23,18 @@ export default function RevealScreen() {
         </Text>
 
         <View style={s.card}>
-          {spies.map((spyIndex: number, i: number) => (
-            <Text key={i} style={s.spyName}>
-              {profiles[spyIndex]?.name?.trim() || `Player ${spyIndex + 1}`}
-            </Text>
-          ))}
+         {spies.map((spyIndex: number, i: number) => {
+            const spyProfile = profiles[spyIndex] || {};
+            const spyName = spyProfile.name?.trim() || `Player ${spyIndex + 1}`;
+            return (
+              <View key={i} style={s.spyItem}>
+                {spyProfile.photoUri ? (
+                  <Image source={{ uri: spyProfile.photoUri }} style={s.spyAvatar} />
+                ) : null}
+                <Text style={s.spyName}>{spyName}</Text>
+              </View>
+            );
+          })}
         </View>
 
         <Link href="/setup" asChild>
@@ -51,6 +58,15 @@ const s = StyleSheet.create({
     borderRadius: 18,
     marginBottom: 30,
     alignItems: "center",
+  },
+  spyItem: { alignItems: "center", marginBottom: 16 },
+  spyAvatar: {
+    width: 96,
+    height: 96,
+    borderRadius: 24,
+    marginBottom: 12,
+    borderWidth: 2,
+    borderColor: "#0a826cff",
   },
   spyName: { color: "#ff0000ff", fontSize: 28, fontWeight: "900", marginBottom: 10 },
   btnPrimary: {

@@ -1,44 +1,90 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   SafeAreaView,
   View,
   Text,
   Image,
-  Pressable,
   StyleSheet,
   StatusBar,
+  TouchableOpacity,
+  Modal,
 } from "react-native";
 import { router } from "expo-router";
 
 export default function Home() {
+  const [modalVisible, setModalVisible] = useState(false);
+
   return (
     <SafeAreaView style={styles.root}>
       <StatusBar />
       <View style={styles.center}>
         <Image source={require("./spy.jpg")} style={styles.illu} />
- 
+
         <Text style={styles.title}>SPY</Text>
         <Text style={styles.subtitle}>Party Game for 3+ Players</Text>
 
-       <Pressable
-  style={[styles.btn, styles.primary]}
-  onPress={() => router.push("/setup")} // kjo e hap faqen setup.tsx
->
-  <Text style={styles.btnText}>NEW GAME</Text>
-</Pressable>
+        {/* NEW GAME */}
+        <TouchableOpacity
+          style={[styles.btn, styles.primary]}
+          activeOpacity={0.7} // 🔹 button fade animation
+          onPress={() => setModalVisible(true)}
+        >
+          <Text style={styles.btnText}>NEW GAME</Text>
+        </TouchableOpacity>
 
-       <Pressable style={styles.btn} onPress={() => router.push("/login")}>
-  <Text style={styles.btnText}>LOG IN</Text>
-</Pressable>
-
-
-        <Pressable
+        {/* LOG IN */}
+        <TouchableOpacity
           style={styles.btn}
-          onPress={() => router.push("/howtoplay")} // lidhja me faqen HowToPlay
+          activeOpacity={0.7} // 🔹 button fade animation
+          onPress={() => router.push("/login")}
+        >
+          <Text style={styles.btnText}>LOG IN</Text>
+        </TouchableOpacity>
+
+        {/* HOW TO PLAY */}
+        <TouchableOpacity
+          style={styles.btn}
+          activeOpacity={0.7} // 🔹 button fade animation
+          onPress={() => router.push("/howtoplay")}
         >
           <Text style={styles.btnText}>HOW TO PLAY</Text>
-        </Pressable>
+        </TouchableOpacity>
       </View>
+
+      {/* MODAL WITH FADE */}
+      <Modal
+        transparent
+        animationType="fade" // 🔹 modal fade-in / fade-out
+        visible={modalVisible}
+        onRequestClose={() => setModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalBox}>
+            <Text style={styles.modalText}>
+              Are you sure you want to start a new game?
+            </Text>
+
+            <TouchableOpacity
+              style={[styles.btn, styles.primary]}
+              activeOpacity={0.7}
+              onPress={() => {
+                setModalVisible(false);
+                router.push("/setup");
+              }}
+            >
+              <Text style={styles.btnText}>YES</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.btn}
+              activeOpacity={0.7}
+              onPress={() => setModalVisible(false)}
+            >
+              <Text style={styles.btnText}>CANCEL</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -76,5 +122,31 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   primary: { backgroundColor: "#26423dff" },
-  btnText: { color: "white", fontWeight: "800", letterSpacing: 1, fontSize: 18 },
+  btnText: {
+    color: "white",
+    fontWeight: "800",
+    letterSpacing: 1,
+    fontSize: 18,
+  },
+
+  /* MODAL STYLES */
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.6)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalBox: {
+    width: "85%",
+    backgroundColor: "#1E1E1E",
+    borderRadius: 22,
+    padding: 20,
+    alignItems: "center",
+  },
+  modalText: {
+    color: "#EDEDED",
+    fontSize: 18,
+    textAlign: "center",
+    marginBottom: 16,
+  },
 });

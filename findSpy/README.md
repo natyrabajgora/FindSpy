@@ -19,48 +19,47 @@ Ekrani i parë kur hapet aplikacioni.
 #### Çfarë bën:
 - Shfaq ilustrimin (`spy.jpg`), titullin **SPY**, dhe përshkrimin.
 - Ka tre butona:
-  -  **NEW GAME** → të dërgon te `/setup`
-  -  **LOG IN** → placeholder (për versionet e ardhshme)
-  -  **HOW TO PLAY** → të çon në faqen e udhëzimeve (`/howtoplay`)
+  -  **NEW GAME** → hap modal me fade dhe pastaj çon te `/setup`
+  -  **LOG IN** → çon te `/login`
+  -  **HOW TO PLAY** → çon te `/howtoplay`
 - Navigimi bëhet me `router.push()` nga `expo-router`.
 
 #### Përdor:
-`SafeAreaView`, `Image`, `Pressable`, `StatusBar`, `router.push()`.
+`SafeAreaView`, `Image`, `TouchableOpacity` (me fade në `activeOpacity`), `Modal` (`animationType="fade"`), `StatusBar`, `router.push()`.
 
 📂 **File:** `app/index.tsx`
 
 ---
 
-### 2 **Setup Screen** (`app/index.tsx`)
-- Kjo është faqja e parë që hapet.
+### 2 **Setup Screen** (`app/setup.tsx`)
 - Lojtari zgjedh:
   - Numrin e lojtarëve (**3 – 8**)
-  - Numrin e spive (**1 – 3**, por gjithmonë më pak se lojtarët)
+  - Numrin e spive (**1 – 3**, gjithmonë më pak se lojtarët)
   - Kategori
   - Kohëzgjatje.
 - UI përbëhet nga karta me butona `+` dhe `-` për çdo opsion.
-- Butoni **Start Game ▶** çon te `/cards`, duke kaluar `players` dhe `spies` si parametra.
+- Foto e lojtarëve merren me **expo-image-picker** (kamera ose galeria) dhe ruhen në profil.
+- **Save Setup** ruan konfigurimin në Firestore dhe mund të hapet më vonë nga “Saved Setups”.
+- Butoni **Start Game ▶** çon te `/cards`, duke kaluar parametrat (përfshirë profilet) me `Link`.
 
 #### Përdor:
-`SafeAreaView`, `TouchableOpacity`, `Text`, `View`, `useState`, `StyleSheet`, `Link`, `useState`.
+`SafeAreaView`, `TouchableOpacity`, `Text`, `View`, `useState`, `useEffect`, `useMemo`, `StyleSheet`, `Link`, `expo-image-picker`, `firebase/firestore`.
 
-📂 **File:** `app/index.tsx`
+📂 **File:** `app/setup.tsx`
 
 ---
 
 ### 3 **Cards Screen** (`app/cards.tsx`)
-- Ky është thelbi i lojës.
-- Aty secili lojtar në rend e prek kartën për të zbuluar rolin:
+- Thelbi i lojës ku secili lojtar prek kartën për të zbuluar rolin:
   - nëse është **Spy** → i del teksti **“Spy”** me të kuqe,
-  - nëse **nuk është Spy** → i del një **fjalë e fshehtë** (e njëjtë për të gjithë të tjerët).
+   - nëse **nuk është Spy** → i del një **fjalë e fshehtë** e përbashkët.
 - Pas çdo “Reveal”, lojtari shtyp **Next Player**, dhe loja kalon te lojtari tjetër.
-- Kur lojtari i fundit përfundon, del **ekrani TIMER**, me butonin:
-  - ⏱ **Reveal Spy** (shkon te /reveal)
-- Gjatë lojës fjalët përzgjidhen nga një listë `WORDS` e paracaktuar (p.sh. “Beach”, “Bar”, “Cinema”...).
-- “Spy”-t zgjidhen rastësisht me `Set` (`spySet.has(current)` kontrollon nëse lojtari është spiun).
+- Kur lojtari i fundit përfundon, del **ekrani TIMER** me butonin **Reveal Spy** që çon te `/reveal`.
+- Fjalët përzgjidhen rastësisht nga `CATEGORY_WORDS` sipas kategorisë.
+- Spies zgjidhen rastësisht me një `Set` të indeksit të lojtarëve.
 
 #### Përdor:
-`SafeAreaView`, `View`, `Text`, `Pressable`, `StyleSheet`, `useState`, `useMemo`, `useLocalSearchParams`, `router`, `Link`
+`SafeAreaView`, `View`, `Text`, `Pressable`, `StyleSheet`, `useState`, `useMemo`, `useLocalSearchParams`, `Link`.
 
 📂 **File:** `app/cards.tsx`
 
@@ -68,14 +67,10 @@ Ekrani i parë kur hapet aplikacioni.
 
 ### 4 **Reveal Screen** (`app/reveal.tsx`)
 - Hapet pasi përfundon loja (nga “Reveal Spy”).
-- Shfaqet ekrani:
-  - Teksti: **“The Spy is…”**
-  - Placeholder për emrin e lojtarit (`Player …`)
-  - Butoni **Start New Game**, që të kthen te faqja e parë (`/`)
-- Ky screen është statik (s’është funksional për momentin, thjesht UI).
+- Shfaq listën e spive të zgjedhur, emrat/fotot (nëse janë dhënë), dhe një buton **Start New Game** për të nisur nga e para.
 
 #### Përdor:
-`SafeAreaView`, `View`, `Text`, `Pressable`, `StyleSheet`, `Link`, `FlatList`.
+`SafeAreaView`, `View`, `Text`, `Pressable`, `StyleSheet`, `Link`.
 
 📂 **File:** `app/reveal.tsx`
 
@@ -90,23 +85,46 @@ Ekrani i parë kur hapet aplikacioni.
 📂 **File:** `app/login.tsx`
 
 ---
+### 6 **Saved Setups** → `app/saved-setups.tsx`
+- Liston konfigurimet e ruajtura në Firestore dhe lejon t’i fshish ose t’i hapësh për editim/ri-përdorim.
+
+#### Përdor:
+`FlatList`, `TouchableOpacity`, `Link`, `onSnapshot`/`deleteDoc` nga `firebase/firestore`.
+
+📂 **File:** `app/saved-setups.tsx`
+
+---
+
+### 7 **Root Layout** → `app/_layout.tsx`
+- Inicializon kontekstin e autentikimit dhe stack-un e navigimit.
+- Kërkon leje për notifikime lokale dhe planifikon një njoftim ditor.
+
+#### Përdor:
+`expo-notifications`, `expo-device`, `Stack` nga `expo-router`, `AuthProvider` nga `context/AuthContext`.
+
+📂 **File:** `app/_layout.tsx`
+
+---
+
 
 ##  Si funksionon
 
 1. **Setup**
-   - Përdor `useState` për të ruajtur `players` dhe `spy`.
-   - `+ / -` kontrollojnë limitet (min 3 lojtarë, min 1 spy).
-   - Kur shtyp **Start Game**, parametrot dërgohen në `/cards`.
+   - Përdor `useState` për të ruajtur `players` dhe `spy` (me limite të kontrolluara).
+   - `useEffect` sinkronizon profilet kur ndryshon numri i lojtarëve.
+   - `useMemo` serializon profilet për t’i kaluar në ekranet e tjera.
+   - Foto merren me `expo-image-picker` (kamera ose galeria).
+   - **Save Setup** ruan konfigurimin në Firestore për t’u ripërdorur.
 
 2. **Cards**
-   - `useLocalSearchParams()` i merr `players` dhe `spies` nga URL.
-   - `pickRandom(WORDS)` zgjedh fjalën sekrete.
-   - `spySet` krijohet përzgjedhje rastësisht nga lojtarët.
-   - `handleReveal()` tregon rolin për çdo lojtar.
-   - `handleNext()` kalon në lojtarin tjetër derisa të përfundojnë të gjithë.
+   - `useLocalSearchParams()` i merr `players`, `spies`, `duration`, `category`, `playerProfiles` nga URL.
+   - `pickRandom` zgjedh fjalën sekrete sipas kategorisë.
+   - `spySet` krijon përzgjedhje rastësore të spive dhe ruhet me `useMemo`.
+   - `useMemo` normalizon profilet për çdo lojtar.
+   - Pas lojtarit të fundit kalon në ekranin e timer-it/reveal-it.
 
 3. **Reveal**
-   - Ekran i thjeshtë me mesazh “The Spy is …” dhe butonin për rifillim të lojës.
+   - Tregon listën e spive me emër/foto nëse ekziston, dhe butonin për rifillim.
 
 ---
 

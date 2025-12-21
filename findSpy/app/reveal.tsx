@@ -3,8 +3,17 @@ import { SafeAreaView, View, Text, Pressable, StyleSheet } from "react-native";
 import { useLocalSearchParams, Link } from "expo-router";
 
 export default function RevealScreen() {
-  const params = useLocalSearchParams<{ spies?: string }>();
+  const params = useLocalSearchParams<{ spies?: string; playerProfiles?: string }>();
   const spies = params.spies ? JSON.parse(params.spies) : [];
+  const profiles = React.useMemo(() => {
+    if (!params.playerProfiles) return [];
+    try {
+      return JSON.parse(params.playerProfiles) as { name?: string }[];
+    } catch {
+      return [];
+    }
+  }, [params.playerProfiles]);
+
 
   return (
     <SafeAreaView style={s.root}>
@@ -17,6 +26,7 @@ export default function RevealScreen() {
           {spies.map((spyIndex: number, i: number) => (
             <Text key={i} style={s.spyName}>
               Player {spyIndex + 1}
+              {profiles[spyIndex]?.name?.trim() || `Player ${spyIndex + 1}`}
             </Text>
           ))}
         </View>

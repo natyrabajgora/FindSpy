@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useEffect } from "react";
-import { SafeAreaView, View, Text, Pressable, StyleSheet } from "react-native";
-import { useLocalSearchParams, router, Link } from "expo-router";
+import { SafeAreaView, View, Text, Pressable, StyleSheet, Image } from "react-native";
+import { useLocalSearchParams, Link } from "expo-router";
 
 const CATEGORY_WORDS: Record<string, string[]> = {
   places: ["Bar", "Beach", "Cinema", "School", "Hospital", "Stadium", "Airport", "Cafe", "Library", "Museum"],
@@ -11,6 +11,10 @@ const CATEGORY_WORDS: Record<string, string[]> = {
 function pickRandom<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
+type PlayerProfile = {
+  name?: string;
+  photoUri?: string;
+};
 
 function formatTime(sec: number) {
   const m = Math.floor(sec / 60);
@@ -24,6 +28,7 @@ export default function CardsScreen() {
     spies?: string;
     duration?: string;
     category?: string;
+    playerProfiles?: string;
   }>();
 
   const players = Math.max(3, Math.min(8, Number(params.players) || 4));
@@ -35,6 +40,20 @@ export default function CardsScreen() {
 
   const duration = Number(params.duration) || 5;
   const category = params.category || "places";
+  const parsedProfiles = useMemo(() => {
+    if (!params.playerProfiles) return [];
+    try {
+      const parsed = JSON.parse(params.playerProfiles) as PlayerProfile[];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }, [params.playerProfiles]);
+
+  const playerProfiles: PlayerProfile[] = useMemo(() => {
+    if (parsedProfiles.length === 0) return Array.from({ length: players }, () => ({}));
+    return Array.from({ length: players }, (_, idx) => parsedProfiles[idx] || {});
+  }, [parsedProfiles, players]);
 
   const [current, setCurrent] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -56,6 +75,8 @@ export default function CardsScreen() {
   }, [players, spies]);
 
   const isSpy = spySet.has(current);
+  const currentProfile = playerProfiles[current] || {};
+  const playerName = currentProfile.name?.trim() || `Player ${current + 1}`;
 
   const handleReveal = () => {
     if (!revealed) setRevealed(true);
@@ -108,6 +129,7 @@ export default function CardsScreen() {
               params: {
                 players: String(players),
                 spies: JSON.stringify(Array.from(spySet)),
+                playerProfiles: JSON.stringify(playerProfiles),
               },
             }}
             asChild
@@ -126,7 +148,10 @@ export default function CardsScreen() {
     <SafeAreaView style={s.root}>
       <View style={s.centerContent}>
         <Pressable style={s.card} onPress={handleReveal}>
-          <Text style={s.playerTitle}>Player {current + 1}</Text>
+           {currentProfile.photoUri && (
+            <Image source={{ uri: currentProfile.photoUri }} style={s.avatar} />
+          )}
+          <Text style={s.playerTitle}>{playerName}</Text>
 
           {!revealed ? (
             <Text style={s.revealHint}>Tap to Reveal</Text>
@@ -169,6 +194,14 @@ const s = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+  },
+   avatar: {
+    width: 96,
+    height: 96,
+    borderRadius: 24,
+    marginBottom: 12,
+    borderWidth: 2,
+    borderColor: "#0a826cff",
   },
   center: {
     flex: 1,

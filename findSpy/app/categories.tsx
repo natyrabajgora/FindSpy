@@ -1,5 +1,5 @@
 import { View, Text, Pressable, StyleSheet, SafeAreaView } from "react-native";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 
 const CATEGORIES = [
   { key: "places", label: "Places" },
@@ -8,10 +8,24 @@ const CATEGORIES = [
 ];
 
 export default function CategoriesScreen() {
+   const params = useLocalSearchParams<{
+    players?: string;
+    spies?: string;
+    duration?: string;
+    category?: string;
+    playerProfiles?: string;
+  }>();
+
   const chooseCategory = (cat: string) => {
     router.push({
       pathname: "/setup",
-      params: { category: cat },
+      params: {
+        category: cat,
+        players: params.players,
+        spies: params.spies,
+        duration: params.duration,
+        playerProfiles: params.playerProfiles,
+      },
     });
   };
 

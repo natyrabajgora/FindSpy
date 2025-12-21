@@ -25,7 +25,6 @@ export default function RevealScreen() {
         <View style={s.card}>
           {spies.map((spyIndex: number, i: number) => (
             <Text key={i} style={s.spyName}>
-              Player {spyIndex + 1}
               {profiles[spyIndex]?.name?.trim() || `Player ${spyIndex + 1}`}
             </Text>
           ))}

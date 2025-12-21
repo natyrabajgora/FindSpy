@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useCallback } from "react";
 import {
   SafeAreaView,
   View,
@@ -11,8 +11,38 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 
+/* 🔹 React.memo – komponent statik */
+const Title = React.memo(() => (
+  <>
+    <Text style={styles.title}>SPY</Text>
+    <Text style={styles.subtitle}>Party Game for 3+ Players</Text>
+  </>
+));
+
 export default function Home() {
   const [modalVisible, setModalVisible] = useState(false);
+
+  /* 🔹 useCallback – handlers */
+  const openModal = useCallback(() => {
+    setModalVisible(true);
+  }, []);
+
+  const closeModal = useCallback(() => {
+    setModalVisible(false);
+  }, []);
+
+  const goToLogin = useCallback(() => {
+    router.push("/login");
+  }, []);
+
+  const goToHowToPlay = useCallback(() => {
+    router.push("/howtoplay");
+  }, []);
+
+  const startGame = useCallback(() => {
+    setModalVisible(false);
+    router.push("/setup");
+  }, []);
 
   return (
     <SafeAreaView style={styles.root}>
@@ -20,14 +50,14 @@ export default function Home() {
       <View style={styles.center}>
         <Image source={require("./spy.jpg")} style={styles.illu} />
 
-        <Text style={styles.title}>SPY</Text>
-        <Text style={styles.subtitle}>Party Game for 3+ Players</Text>
+        {/* React.memo component */}
+        <Title />
 
         {/* NEW GAME */}
         <TouchableOpacity
           style={[styles.btn, styles.primary]}
-          activeOpacity={0.7} // 🔹 button fade animation
-          onPress={() => setModalVisible(true)}
+          activeOpacity={0.7}
+          onPress={openModal}
         >
           <Text style={styles.btnText}>NEW GAME</Text>
         </TouchableOpacity>
@@ -35,8 +65,8 @@ export default function Home() {
         {/* LOG IN */}
         <TouchableOpacity
           style={styles.btn}
-          activeOpacity={0.7} // 🔹 button fade animation
-          onPress={() => router.push("/login")}
+          activeOpacity={0.7}
+          onPress={goToLogin}
         >
           <Text style={styles.btnText}>LOG IN</Text>
         </TouchableOpacity>
@@ -44,8 +74,8 @@ export default function Home() {
         {/* HOW TO PLAY */}
         <TouchableOpacity
           style={styles.btn}
-          activeOpacity={0.7} // 🔹 button fade animation
-          onPress={() => router.push("/howtoplay")}
+          activeOpacity={0.7}
+          onPress={goToHowToPlay}
         >
           <Text style={styles.btnText}>HOW TO PLAY</Text>
         </TouchableOpacity>
@@ -54,9 +84,9 @@ export default function Home() {
       {/* MODAL WITH FADE */}
       <Modal
         transparent
-        animationType="fade" // 🔹 modal fade-in / fade-out
+        animationType="fade"
         visible={modalVisible}
-        onRequestClose={() => setModalVisible(false)}
+        onRequestClose={closeModal}
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
@@ -67,10 +97,7 @@ export default function Home() {
             <TouchableOpacity
               style={[styles.btn, styles.primary]}
               activeOpacity={0.7}
-              onPress={() => {
-                setModalVisible(false);
-                router.push("/setup");
-              }}
+              onPress={startGame}
             >
               <Text style={styles.btnText}>YES</Text>
             </TouchableOpacity>
@@ -78,7 +105,7 @@ export default function Home() {
             <TouchableOpacity
               style={styles.btn}
               activeOpacity={0.7}
-              onPress={() => setModalVisible(false)}
+              onPress={closeModal}
             >
               <Text style={styles.btnText}>CANCEL</Text>
             </TouchableOpacity>
@@ -129,7 +156,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
 
-  /* MODAL STYLES */
   modalOverlay: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.6)",

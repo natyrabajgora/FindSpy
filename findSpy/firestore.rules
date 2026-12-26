@@ -1,0 +1,30 @@
+rules_version = '2';
+
+// Ngjiti keto rregulla ne Firebase Console: Firestore Database > Rules > Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /setups/{setupId} {
+      function ownsSaved() {
+        return request.auth != null && resource.data.ownerId == request.auth.uid;
+      }
+
+      function validSetup() {
+        let setup = request.resource.data;
+        return setup.keys().hasOnly(['ownerId', 'players', 'spies', 'duration', 'category', 'createdAt'])
+          && setup.players is int && setup.players >= 3 && setup.players <= 8
+          && setup.spies is int && setup.spies >= 1 && setup.spies <= 3
+          && setup.duration is int && setup.duration >= 1 && setup.duration <= 10
+          && setup.category in ['places', 'food', 'sports']
+          && setup.createdAt is int;
+      }
+
+      allow read, delete: if ownsSaved();
+      allow create: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && validSetup();
+      allow update: if ownsSaved()
+        && request.resource.data.ownerId == resource.data.ownerId
+        && validSetup();
+    }
+  }
+}

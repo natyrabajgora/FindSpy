@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { StyleSheet, Text } from "react-native";
 import Button from "../components/Button";
 import PlayerRow from "../components/PlayerRow";
+import SaveSetupButton from "../components/SaveSetupButton";
 import Screen from "../components/Screen";
 import SetupFields from "../components/SetupFields";
 import { colors, spacing } from "../constants/theme";
@@ -29,6 +30,7 @@ export default function SetupScreen() {
     >
       <SetupFields setup={setup} onChange={updateSetup} />
 
+      <SaveSetupButton setup={setup} />
       <Button
         label={t("savedSetups")}
         variant="text"

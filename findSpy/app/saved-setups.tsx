@@ -1,114 +1,154 @@
+import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { View, Text, FlatList, TouchableOpacity, SafeAreaView } from "react-native";
-import { db } from "../firebaseConfig";
-import { collection, onSnapshot, deleteDoc, doc } from "firebase/firestore";
-import { Link, router } from "expo-router";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import Button from "../components/Button";
+import ConfirmModal from "../components/ConfirmModal";
+import Screen from "../components/Screen";
+import { colors, radius, spacing } from "../constants/theme";
+import { useAuth } from "../context/AuthContext";
 import { useGame } from "../context/GameContext";
-
-export const screenOptions = {
-  headerShown: true,
-  title: "Saved Setups",
-  headerStyle: { backgroundColor: "#0d0d0f" },
-  headerTintColor: "white",
-};
+import { useLanguage } from "../context/LanguageContext";
+import { deleteSetup, SavedSetup, watchSetups } from "../lib/setups";
 
 export default function SavedSetupsScreen() {
-  const { updateSetup } = useGame();
-  const [setups, setSetups] = useState<any[]>([]);
-
-  useEffect(() => {
-  const unsub = onSnapshot(collection(db, "setups"), (snapshot) => {
-    setSetups(
-      snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      }))
-    );
-  });
-
-  return () => unsub();
-}, []);
-
-  const deleteSetup = async (id: string) => {
-    await deleteDoc(doc(db, "setups", id));
-  };
+  const { t } = useLanguage();
+  const { user } = useAuth();
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#0d0d0f" }}>
-      <View style={{ flex: 1, padding: 20 }}>
-        <FlatList
-          data={setups}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <View
-              style={{
-                padding: 15,
-                backgroundColor: "#222",
-                marginBottom: 12,
-                borderRadius: 12,
-              }}
-            >
-              <Text style={{ color: "white" }}>Players: {item.players}</Text>
-              <Text style={{ color: "white" }}>Spies: {item.spies}</Text>
-              <Text style={{ color: "white" }}>Duration: {item.duration}</Text>
-
-              <TouchableOpacity
-                  onPress={() => {
-                    updateSetup(item);
-                    router.dismissTo("/setup");
-                  }}
-                  style={{
-                    marginTop: 10,
-                    backgroundColor: "#0a826c",
-                    paddingVertical: 10,
-                    borderRadius: 8,
-                  }}
-                >
-                  <Text
-                    style={{
-                      color: "white",
-                      textAlign: "center",
-                      fontWeight: "700",
-                    }}
-                  >
-                    Use this setup ▶️
-                  </Text>
-                </TouchableOpacity>
-
-              <TouchableOpacity onPress={() => deleteSetup(item.id)}>
-                <Text style={{ color: "red", marginTop: 10 }}>Delete ❌</Text>
-              </TouchableOpacity>
-
-              <Link
-                href={{
-                  pathname: "/edit",
-                  params: { id: item.id },
-                }}
-              >
-                <Text style={{ color: "lightblue", marginTop: 10 }}>
-                  Edit ✏️
-                </Text>
-              </Link>
-              
-            </View>
-          )}
-        />
-        <Link href="/setup" asChild>
-  <TouchableOpacity
-    style={{
-      marginTop: 20,
-      paddingVertical: 14,
-      backgroundColor: "#26423dff",
-      borderRadius: 14,
-      alignItems: "center",
-    }}
-  >
-    <Text style={{ color: "white", fontSize: 16, fontWeight: "700" }}>
-      ⬅ Back to Setup
-    </Text>
-  </TouchableOpacity>
-</Link>
-      </View>
-    </SafeAreaView>
+    <Screen title={t("savedSetups")} onBack={() => router.back()} backLabel={t("back")}>
+      {user ? (
+        <SetupList ownerId={user.uid} />
+      ) : (
+        <View style={styles.message}>
+          <Text style={styles.messageText}>{t("loginToSave")}</Text>
+          <Button label={t("logIn")} onPress={() => router.push("/login")} />
+        </View>
+      )}
+    </Screen>
   );
 }
+
+function SetupList({ ownerId }: { ownerId: string }) {
+  const { t } = useLanguage();
+  const { updateSetup } = useGame();
+  const [setups, setSetups] = useState<SavedSetup[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [toDelete, setToDelete] = useState<string | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+
+  useEffect(
+    () =>
+      watchSetups(ownerId, setSetups, (error) => {
+        console.warn("Saved setups could not be loaded:", error);
+        setFailed(true);
+      }),
+    [ownerId, attempt],
+  );
+
+  const retry = () => {
+    setFailed(false);
+    setSetups(null);
+    setAttempt((count) => count + 1);
+  };
+
+  const use = (saved: SavedSetup) => {
+    updateSetup(saved);
+    router.dismissTo("/setup");
+  };
+
+  const confirmDelete = () => {
+    if (!toDelete) return;
+    setToDelete(null);
+    setDeleteFailed(false);
+    deleteSetup(toDelete).catch(() => setDeleteFailed(true));
+  };
+
+  if (failed) {
+    return (
+      <View style={styles.message}>
+        <Text style={styles.messageText}>{t("setupsFailed")}</Text>
+        <Button label={t("retry")} variant="secondary" onPress={retry} />
+      </View>
+    );
+  }
+
+  if (!setups) {
+    return (
+      <View style={styles.message}>
+        <ActivityIndicator color={colors.accent} />
+      </View>
+    );
+  }
+
+  if (setups.length === 0) {
+    return (
+      <View style={styles.message}>
+        <Text style={styles.messageText}>{t("noSetups")}</Text>
+        <Button label={t("newGame")} onPress={() => router.dismissTo("/setup")} />
+      </View>
+    );
+  }
+
+  return (
+    <>
+      {deleteFailed && (
+        <Text style={styles.error} accessibilityRole="alert">
+          {t("deleteFailed")}
+        </Text>
+      )}
+      {setups.map((saved) => (
+        <View key={saved.id} style={styles.card}>
+          <Text style={styles.category}>{t(saved.category)}</Text>
+          <Text style={styles.summary}>
+            {t("setupSummary", {
+              players: saved.players,
+              spies: saved.spies,
+              duration: saved.duration,
+            })}
+          </Text>
+          <Button label={t("useSetup")} onPress={() => use(saved)} />
+          <View style={styles.actions}>
+            <Button
+              label={t("edit")}
+              variant="secondary"
+              style={styles.action}
+              onPress={() => router.push({ pathname: "/edit", params: { id: saved.id } })}
+            />
+            <Button
+              label={t("delete")}
+              variant="danger"
+              style={styles.action}
+              onPress={() => setToDelete(saved.id)}
+            />
+          </View>
+        </View>
+      ))}
+      <ConfirmModal
+        visible={toDelete !== null}
+        title={t("deleteTitle")}
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        destructive
+        onConfirm={confirmDelete}
+        onCancel={() => setToDelete(null)}
+      />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  message: { flex: 1, justifyContent: "center", gap: spacing.md },
+  messageText: { color: colors.textMuted, fontSize: 17, lineHeight: 24, textAlign: "center" },
+  error: { color: colors.danger, fontSize: 16 },
+  card: {
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+  },
+  category: { color: colors.text, fontSize: 20, fontWeight: "800" },
+  summary: { marginBottom: spacing.sm, color: colors.textMuted, fontSize: 16 },
+  actions: { flexDirection: "row", gap: spacing.sm },
+  action: { flex: 1 },
+});

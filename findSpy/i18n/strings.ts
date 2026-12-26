@@ -139,6 +139,33 @@ export const strings = {
   playAgain: { sq: "Edhe nje here", en: "Play again" },
   changeSetup: { sq: "Nderro lojen", en: "Change setup" },
   home: { sq: "Ballina", en: "Home" },
+
+  // Lojnat e rujtuna
+  saved: { sq: "U rujt.", en: "Saved." },
+  savePending: {
+    sq: "Nuk ka internet. Rujtet sapo te lidhesh.",
+    en: "You're offline. It will be saved once you're connected.",
+  },
+  saveFailed: { sq: "Nuk u rujt. Provo prap.", en: "Couldn't save. Try again." },
+  loginToSaveTitle: { sq: "Kyqu per me rujt", en: "Log in to save" },
+  loginToSave: {
+    sq: "Lojnat e rujtuna i sheh veq ti, prandaj duhet llogari.",
+    en: "Saved setups are private to you, so you need an account.",
+  },
+  noSetups: { sq: "Hala nuk ke rujt asnje loje.", en: "You haven't saved any setups yet." },
+  setupsFailed: { sq: "Lojnat nuk u hapen. Provo prap.", en: "Couldn't load your setups. Try again." },
+  retry: { sq: "Provo prap", en: "Try again" },
+  setupSummary: {
+    sq: "Lojtare: {players} · Spiuna: {spies} · {duration} min",
+    en: "Players: {players} · Spies: {spies} · {duration} min",
+  },
+  useSetup: { sq: "Luj me kete", en: "Use this setup" },
+  edit: { sq: "Ndrysho", en: "Edit" },
+  delete: { sq: "Fshije", en: "Delete" },
+  deleteTitle: { sq: "Me e fshi kete loje?", en: "Delete this setup?" },
+  deleteFailed: { sq: "Nuk u fshi. Provo prap.", en: "Couldn't delete it. Try again." },
+  editSetup: { sq: "Ndrysho lojen", en: "Edit setup" },
+  saveChanges: { sq: "Rujti ndryshimet", en: "Save changes" },
 } satisfies Record<string, Record<Language, string>>;
 
 export type StringKey = keyof typeof strings;

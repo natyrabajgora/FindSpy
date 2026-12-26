@@ -1,9 +1,12 @@
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
 import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import React, { useEffect } from "react";
-import { ActivityIndicator, Platform, View } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
+import { colors } from "../constants/theme";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { LanguageProvider, useLanguage } from "../context/LanguageContext";
 
 const DAY_IN_SECONDS = 60 * 60 * 24;
 
@@ -16,7 +19,7 @@ Notifications.setNotificationHandler({
   }),
 });
 
-async function scheduleDailyReminder() {
+async function scheduleDailyReminder(body: string) {
   if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {
       name: "Default",
@@ -29,10 +32,7 @@ async function scheduleDailyReminder() {
 
   await Notifications.cancelAllScheduledNotificationsAsync();
   await Notifications.scheduleNotificationAsync({
-    content: {
-      title: "FindSpy 🕵️",
-      body: "Come play FindSpy and find the spy!",
-    },
+    content: { title: "FindSpy 🕵️", body },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       seconds: DAY_IN_SECONDS,
@@ -43,37 +43,42 @@ async function scheduleDailyReminder() {
 }
 
 export default function RootLayout() {
-  useEffect(() => {
-    if (Platform.OS === "web" || !Device.isDevice) return;
-
-    const timer = setTimeout(() => {
-      scheduleDailyReminder().catch((err) =>
-        console.warn("Daily reminder was not scheduled:", err),
-      );
-    }, 1500);
-    return () => clearTimeout(timer);
-  }, []);
-
   return (
-    <AuthProvider>
-      <RootNavigator />
-    </AuthProvider>
+    <LanguageProvider>
+      <AuthProvider>
+        <StatusBar style="light" />
+        <RootNavigator />
+      </AuthProvider>
+    </LanguageProvider>
   );
 }
 
 function RootNavigator() {
   const { user, loading } = useAuth();
+  const { ready, t } = useLanguage();
+  const reminderBody = t("reminderBody");
 
-  if (loading) {
+  useEffect(() => {
+    if (!ready || Platform.OS === "web" || !Device.isDevice) return;
+
+    const timer = setTimeout(() => {
+      scheduleDailyReminder(reminderBody).catch((err) =>
+        console.warn("Daily reminder was not scheduled:", err),
+      );
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, [ready, reminderBody]);
+
+  if (loading || !ready) {
     return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator />
+      <View style={styles.loading}>
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: styles.content }}>
       {user ? (
         <>
           <Stack.Screen name="index" />
@@ -87,3 +92,13 @@ function RootNavigator() {
     </Stack>
   );
 }
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: colors.background,
+  },
+  content: { backgroundColor: colors.background },
+});

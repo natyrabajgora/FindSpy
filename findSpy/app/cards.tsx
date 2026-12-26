@@ -18,7 +18,7 @@ export default function CardsScreen() {
 
   const timeUp = useCallback(() => {
     Vibration.vibrate(800);
-    router.replace("/reveal");
+    router.replace({ pathname: "/vote", params: { timeUp: "1" } });
   }, []);
 
   if (!round) return <Redirect href="/setup" />;
@@ -27,7 +27,7 @@ export default function CardsScreen() {
     return (
       <GameScreen
         title={t("duration")}
-        footer={<Button label={t("revealSpy")} onPress={() => router.replace("/reveal")} />}
+        footer={<Button label={t("voteNow")} onPress={() => router.replace("/vote")} />}
       >
         <DiscussionTimer endsAt={endsAt} onTimeUp={timeUp} />
         <Text style={styles.hint}>{t("discussionHint")}</Text>

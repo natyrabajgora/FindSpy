@@ -7,6 +7,7 @@ import Screen from "../components/Screen";
 import { colors, radius, spacing } from "../constants/theme";
 import { useGame } from "../context/GameContext";
 import { useLanguage } from "../context/LanguageContext";
+import { winnerOf } from "../lib/game";
 
 export default function RevealScreen() {
   const { t, language } = useLanguage();
@@ -14,7 +15,10 @@ export default function RevealScreen() {
   // Mbaje lojen e kryme, qe loja e re mos me u pa ketu para se me u ndrru ekrani.
   const [round] = useState(currentRound);
 
-  if (!round) return <Redirect href="/setup" />;
+  if (!round?.ending) return <Redirect href="/setup" />;
+
+  const many = round.spies.length > 1;
+  const groupWon = winnerOf(round.ending) === "group";
 
   const playAgain = () => {
     startRound();
@@ -37,8 +41,13 @@ export default function RevealScreen() {
         </>
       }
     >
+      <Text style={[styles.winner, !groupWon && styles.spiesWon]}>
+        {t(groupWon ? "groupWins" : many ? "spiesWin" : "spyWins")}
+      </Text>
+      <Text style={styles.ending}>{t(many ? `${round.ending}Many` : round.ending)}</Text>
+
       <View style={styles.card}>
-        <Text style={styles.label}>{t(round.spies.length > 1 ? "theSpies" : "theSpy")}</Text>
+        <Text style={styles.label}>{t(many ? "theSpies" : "theSpy")}</Text>
         <View style={styles.spies}>
           {round.spies.map((spy) => (
             <View key={spy} style={styles.spy}>
@@ -55,7 +64,11 @@ export default function RevealScreen() {
 }
 
 const styles = StyleSheet.create({
+  winner: { color: colors.accent, fontSize: 36, fontWeight: "900", textAlign: "center" },
+  spiesWon: { color: colors.danger },
+  ending: { color: colors.text, fontSize: 18, lineHeight: 26, textAlign: "center" },
   card: {
+    marginTop: spacing.sm,
     alignItems: "center",
     gap: spacing.sm,
     padding: spacing.lg,

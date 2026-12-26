@@ -5,7 +5,7 @@ export const strings = {
   // Te perbashketa
   back: { sq: "Kthehu", en: "Back" },
   cancel: { sq: "Anulo", en: "Cancel" },
-  switchLanguage: { sq: "Nderro gjuhen", en: "Change language" },
+  switchLanguage: { sq: "Ndrysho gjuhen", en: "Change language" },
 
   // Ballina
   tagline: { sq: "Loje per 3 deri 8 lojtare", en: "A party game for 3 to 8 players" },
@@ -15,7 +15,7 @@ export const strings = {
 
   // Qysh luhet
   howTo1: {
-    sq: "Merreni telefonin me radhe dhe secili e shef veq karten e vet.",
+    sq: "Merreni telefonin me radhe dhe secili e sheh veq karten e vet.",
     en: "Pass the phone around. Each player looks only at their own card.",
   },
   howTo2: {
@@ -47,7 +47,7 @@ export const strings = {
 
   // Kyqja
   loginIntro: {
-    sq: "Kyqu qe me i rujt lojnat e tua, ose lun si mysafir.",
+    sq: "Kyqu qe me i rujt lojnat e tua, ose luj si mysafir.",
     en: "Log in to save your setups, or just play as a guest.",
   },
   email: { sq: "Email", en: "Email" },
@@ -135,9 +135,8 @@ export const strings = {
   gameOver: { sq: "Loja u kry", en: "Game over" },
   theSpy: { sq: "Spiuni", en: "The spy" },
   theSpies: { sq: "Spiunat", en: "The spies" },
-  revealSpy: { sq: "Tregoje spiunin", en: "Reveal the spy" },
   playAgain: { sq: "Edhe nje here", en: "Play again" },
-  changeSetup: { sq: "Nderro lojen", en: "Change setup" },
+  changeSetup: { sq: "Ndrysho lojen", en: "Change setup" },
   home: { sq: "Ballina", en: "Home" },
 
   // Lojnat e rujtuna
@@ -166,6 +165,57 @@ export const strings = {
   deleteFailed: { sq: "Nuk u fshi. Provo prap.", en: "Couldn't delete it. Try again." },
   editSetup: { sq: "Ndrysho lojen", en: "Edit setup" },
   saveChanges: { sq: "Rujti ndryshimet", en: "Save changes" },
+
+  // Votimi
+  vote: { sq: "Votimi", en: "Vote" },
+  voteNow: { sq: "Votoni tash", en: "Vote now" },
+  timeUp: { sq: "Koha u kry!", en: "Time's up!" },
+  whoIsSpy: { sq: "Kush asht spiuni?", en: "Who is the spy?" },
+  whoAreSpies: { sq: "Zgjidhni {count} spiuna", en: "Pick the {count} spies" },
+  voteHint: {
+    sq: "Merruni vesh bashke para se me akuzu.",
+    en: "Agree as a group before you accuse anyone.",
+  },
+  accuse: { sq: "Akuzo", en: "Accuse" },
+
+  // Shansi i fundit
+  lastChance: { sq: "Shansi i fundit", en: "Last chance" },
+  caught: { sq: "U zu: {names}", en: "Caught: {names}" },
+  guessHint: {
+    sq: "Spiuni e zgjedh nje fjale. Nese e qellon, prap fiton.",
+    en: "The spy picks one word. If it's right, the spy still wins.",
+  },
+  guessHintMany: {
+    sq: "Spiunat e zgjedhin bashke nje fjale. Nese e qellojne, prap fitojne.",
+    en: "The spies pick one word together. If it's right, they still win.",
+  },
+  confirmGuess: { sq: "Kjo asht fjala", en: "This is the word" },
+
+  // Fituesi
+  spyWins: { sq: "Fitoi spiuni!", en: "The spy wins!" },
+  spiesWin: { sq: "Fituan spiunat!", en: "The spies win!" },
+  groupWins: { sq: "Fitoi grupi!", en: "The group wins!" },
+  wrongVote: { sq: "Grupi akuzoi lojtarin gabim.", en: "The group accused the wrong player." },
+  wrongVoteMany: {
+    sq: "Grupi nuk i gjeti krejt spiunat.",
+    en: "The group didn't find every spy.",
+  },
+  wordGuessed: {
+    sq: "Spiuni u zu, po e qelloi fjalen.",
+    en: "The spy was caught, but guessed the word.",
+  },
+  wordGuessedMany: {
+    sq: "Spiunat u zune, po e qelluan fjalen.",
+    en: "The spies were caught, but guessed the word.",
+  },
+  wordMissed: {
+    sq: "Spiuni u zu dhe nuk e qelloi fjalen.",
+    en: "The spy was caught and missed the word.",
+  },
+  wordMissedMany: {
+    sq: "Spiunat u zune dhe nuk e qelluan fjalen.",
+    en: "The spies were caught and missed the word.",
+  },
 } satisfies Record<string, Record<Language, string>>;
 
 export type StringKey = keyof typeof strings;

@@ -73,6 +73,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   header: {
+    minHeight: 64,
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: spacing.md,

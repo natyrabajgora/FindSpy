@@ -87,6 +87,8 @@ function RootNavigator() {
         <Stack.Screen name="howtoplay" />
         <Stack.Screen name="setup" />
         <Stack.Screen name="cards" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="vote" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="guess" options={{ gestureEnabled: false }} />
         <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
         <Stack.Screen name="saved-setups" />
         <Stack.Screen name="edit" />

@@ -21,6 +21,6 @@ const styles = StyleSheet.create({
   empty: {
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.border,
   },
 });

@@ -1,12 +1,11 @@
-
-import { Stack } from "expo-router";
-import React from "react";
-import { AuthProvider, useAuth } from "../context/AuthContext";
-import { ActivityIndicator, View } from "react-native";
-import * as Notifications from "expo-notifications";
-import { useEffect } from "react";
-import { Platform } from "react-native";
 import * as Device from "expo-device";
+import * as Notifications from "expo-notifications";
+import { Stack } from "expo-router";
+import React, { useEffect } from "react";
+import { ActivityIndicator, Platform, View } from "react-native";
+import { AuthProvider, useAuth } from "../context/AuthContext";
+
+const DAY_IN_SECONDS = 60 * 60 * 24;
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -17,45 +16,42 @@ Notifications.setNotificationHandler({
   }),
 });
 
-async function requestNotificationPermission() {
-  const { status } = await Notifications.requestPermissionsAsync();
-  console.log("Notification permission:", status);
-}
-
-async function scheduleDailyNotification() {
-    if (Platform.OS === "android") {
+async function scheduleDailyReminder() {
+  if (Platform.OS === "android") {
     await Notifications.setNotificationChannelAsync("default", {
       name: "Default",
-      importance: Notifications.AndroidImportance.MAX,
+      importance: Notifications.AndroidImportance.DEFAULT,
     });
   }
-  
-  await Notifications.cancelAllScheduledNotificationsAsync();
 
+  const { granted } = await Notifications.requestPermissionsAsync();
+  if (!granted) return;
+
+  await Notifications.cancelAllScheduledNotificationsAsync();
   await Notifications.scheduleNotificationAsync({
     content: {
       title: "FindSpy 🕵️",
       body: "Come play FindSpy and find the spy!",
     },
     trigger: {
-      seconds: 86400,
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: DAY_IN_SECONDS,
       repeats: true,
       channelId: "default",
-    } as any,
-
-  } as any);
+    },
+  });
 }
-
 
 export default function RootLayout() {
   useEffect(() => {
-   if (Platform.OS === "web") return;
-   if (!Device.isDevice) return;
+    if (Platform.OS === "web" || !Device.isDevice) return;
 
-    setTimeout(() => {
-      requestNotificationPermission();
-      scheduleDailyNotification();
+    const timer = setTimeout(() => {
+      scheduleDailyReminder().catch((err) =>
+        console.warn("Daily reminder was not scheduled:", err),
+      );
     }, 1500);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -66,30 +62,28 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-    const { user, loading } = useAuth();
+  const { user, loading } = useAuth();
 
-    if (loading) {
-        return (
-            <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-                <ActivityIndicator />
-            </View>
-        );
-    }
-
+  if (loading) {
     return (
-        <Stack screenOptions={{ headerShown: false }}>
-            {user ? (
-                // Nëse është i kyçur -> shkon në Home (index) + ekranet tjera të lojës
-                <>
-                    <Stack.Screen name="index" />
-                    <Stack.Screen name="setup" />
-                    <Stack.Screen name="cards" />
-                    <Stack.Screen name="reveal" />
-                </>
-            ) : (
-                // Nëse NUK është i kyçur -> vetëm login-i
-                <Stack.Screen name="login" />
-            )}
-        </Stack>
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator />
+      </View>
     );
+  }
+
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      {user ? (
+        <>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="setup" />
+          <Stack.Screen name="cards" />
+          <Stack.Screen name="reveal" />
+        </>
+      ) : (
+        <Stack.Screen name="login" />
+      )}
+    </Stack>
+  );
 }

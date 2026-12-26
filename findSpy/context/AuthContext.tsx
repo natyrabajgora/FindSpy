@@ -1,86 +1,93 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { onAuthStateChanged, User } from "firebase/auth";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { onAuthStateChanged, signOut, User } from "firebase/auth";
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { auth } from "../firebaseConfig";
+import type { StringKey } from "../i18n/strings";
+
+const GUEST_KEY = "findspy.guest";
 
 export type AuthValidationErrors = {
-    email?: string;
-    password?: string;
-    confirmPassword?: string;
+  email?: StringKey;
+  password?: StringKey;
 };
 
 type AuthContextType = {
-    user: User | null;
-    loading: boolean;
-    validateAuthForm: (params: {
-        email: string;
-        password: string;
-        confirmPassword?: string;
-        requireConfirm?: boolean;
-    }) => AuthValidationErrors;
+  user: User | null;
+  isGuest: boolean;
+  loading: boolean;
+  continueAsGuest: () => void;
+  logOut: () => Promise<void>;
 };
 
-const AuthContext = createContext<AuthContextType>({
-    user: null,
-    loading: true,
-    validateAuthForm: () => ({}),
-});
+const AuthContext = createContext<AuthContextType | null>(null);
 
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-    const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState(true);
+export function validateAuthForm(email: string, password: string): AuthValidationErrors {
+  const errors: AuthValidationErrors = {};
 
-    const validateAuthForm: AuthContextType["validateAuthForm"] = ({
-        email,
-        password,
-        confirmPassword,
-        requireConfirm,
-    }) => {
-        const errors: AuthValidationErrors = {};
+  if (!email.trim()) {
+    errors.email = "emailRequired";
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    errors.email = "emailInvalid";
+  }
 
-        const trimmedEmail = email.trim();
-        const trimmedPassword = password.trim();
-        const trimmedConfirm = confirmPassword?.trim();
+  if (!password) {
+    errors.password = "passwordRequired";
+  } else if (password.length < 6) {
+    errors.password = "passwordShort";
+  }
 
-        if (!trimmedEmail) {
-            errors.email = "Emaili është i detyrueshëm.";
-        } else {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(trimmedEmail)) {
-                errors.email = "Shkruani një email të vlefshëm.";
-            }
-        }
+  return errors;
+}
 
-        if (!trimmedPassword) {
-            errors.password = "Fjalëkalimi është i detyrueshëm.";
-        } else if (trimmedPassword.length < 6) {
-            errors.password = "Fjalëkalimi duhet të ketë ≥ 6 karaktere.";
-        }
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [userLoaded, setUserLoaded] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
+  const [guestLoaded, setGuestLoaded] = useState(false);
 
-        if (requireConfirm) {
-            if (!trimmedConfirm) {
-                errors.confirmPassword = "Konfirmimi është i detyrueshëm.";
-            } else if (trimmedConfirm !== trimmedPassword) {
-                errors.confirmPassword = "Fjalëkalimet nuk përputhen.";
-            }
-        }
+  const saveGuest = useCallback((guest: boolean) => {
+    setIsGuest(guest);
+    AsyncStorage.setItem(GUEST_KEY, guest ? "yes" : "no").catch(() => {
+      // Zgjedhja vlen per kete here edhe nese nuk rujtet.
+    });
+  }, []);
 
-        return errors;
-    };
+  useEffect(
+    () =>
+      onAuthStateChanged(auth, (firebaseUser) => {
+        setUser(firebaseUser);
+        setUserLoaded(true);
+      }),
+    [],
+  );
 
-    useEffect(() => {
-        const sub = onAuthStateChanged(auth, (firebaseUser) => {
-            setUser(firebaseUser);
-            setLoading(false);
-        });
+  useEffect(() => {
+    AsyncStorage.getItem(GUEST_KEY)
+      .catch(() => null)
+      .then((saved) => {
+        setIsGuest(saved === "yes");
+        setGuestLoaded(true);
+      });
+  }, []);
 
-        return sub;
-    }, []);
+  const continueAsGuest = useCallback(() => saveGuest(true), [saveGuest]);
 
-    return (
-        <AuthContext.Provider value={{ user, loading, validateAuthForm }}>
-            {children}
-        </AuthContext.Provider>
-    );
-};
+  const logOut = useCallback(async () => {
+    await signOut(auth);
+    saveGuest(false);
+  }, [saveGuest]);
 
-export const useAuth = () => useContext(AuthContext);
+  return (
+    <AuthContext.Provider
+      value={{ user, isGuest, loading: !userLoaded || !guestLoaded, continueAsGuest, logOut }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const value = useContext(AuthContext);
+  if (!value) throw new Error("useAuth must be used inside AuthProvider");
+  return value;
+}

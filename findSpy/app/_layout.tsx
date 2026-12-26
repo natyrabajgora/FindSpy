@@ -54,7 +54,7 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { user, loading } = useAuth();
+  const { user, isGuest, loading } = useAuth();
   const { ready, t } = useLanguage();
   const reminderBody = t("reminderBody");
 
@@ -79,16 +79,19 @@ function RootNavigator() {
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: styles.content }}>
-      {user ? (
-        <>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="setup" />
-          <Stack.Screen name="cards" />
-          <Stack.Screen name="reveal" />
-        </>
-      ) : (
+      <Stack.Protected guard={!!user || isGuest}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="howtoplay" />
+        <Stack.Screen name="setup" />
+        <Stack.Screen name="categories" />
+        <Stack.Screen name="cards" />
+        <Stack.Screen name="reveal" />
+        <Stack.Screen name="saved-setups" />
+        <Stack.Screen name="edit" />
+      </Stack.Protected>
+      <Stack.Protected guard={!user}>
         <Stack.Screen name="login" />
-      )}
+      </Stack.Protected>
     </Stack>
   );
 }

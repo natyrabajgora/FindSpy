@@ -6,6 +6,7 @@ import React, { useEffect } from "react";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
 import { colors } from "../constants/theme";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { GameProvider } from "../context/GameContext";
 import { LanguageProvider, useLanguage } from "../context/LanguageContext";
 
 const DAY_IN_SECONDS = 60 * 60 * 24;
@@ -46,8 +47,10 @@ export default function RootLayout() {
   return (
     <LanguageProvider>
       <AuthProvider>
-        <StatusBar style="light" />
-        <RootNavigator />
+        <GameProvider>
+          <StatusBar style="light" />
+          <RootNavigator />
+        </GameProvider>
       </AuthProvider>
     </LanguageProvider>
   );
@@ -83,9 +86,8 @@ function RootNavigator() {
         <Stack.Screen name="index" />
         <Stack.Screen name="howtoplay" />
         <Stack.Screen name="setup" />
-        <Stack.Screen name="categories" />
-        <Stack.Screen name="cards" />
-        <Stack.Screen name="reveal" />
+        <Stack.Screen name="cards" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="reveal" options={{ gestureEnabled: false }} />
         <Stack.Screen name="saved-setups" />
         <Stack.Screen name="edit" />
       </Stack.Protected>

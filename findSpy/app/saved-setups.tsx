@@ -3,6 +3,7 @@ import { View, Text, FlatList, TouchableOpacity, SafeAreaView } from "react-nati
 import { db } from "../firebaseConfig";
 import { collection, onSnapshot, deleteDoc, doc } from "firebase/firestore";
 import { Link, router } from "expo-router";
+import { useGame } from "../context/GameContext";
 
 export const screenOptions = {
   headerShown: true,
@@ -12,6 +13,7 @@ export const screenOptions = {
 };
 
 export default function SavedSetupsScreen() {
+  const { updateSetup } = useGame();
   const [setups, setSetups] = useState<any[]>([]);
 
   useEffect(() => {
@@ -50,18 +52,11 @@ export default function SavedSetupsScreen() {
               <Text style={{ color: "white" }}>Spies: {item.spies}</Text>
               <Text style={{ color: "white" }}>Duration: {item.duration}</Text>
 
-              <Link
-                href={{
-                  pathname: "/setup",
-                  params: {
-                    players: String(item.players),
-                    spies: String(item.spies),
-                    duration: String(item.duration),
-                  },
-                }}
-                asChild
-              >
-                <TouchableOpacity
+              <TouchableOpacity
+                  onPress={() => {
+                    updateSetup(item);
+                    router.dismissTo("/setup");
+                  }}
                   style={{
                     marginTop: 10,
                     backgroundColor: "#0a826c",
@@ -79,7 +74,6 @@ export default function SavedSetupsScreen() {
                     Use this setup ▶️
                   </Text>
                 </TouchableOpacity>
-              </Link>
 
               <TouchableOpacity onPress={() => deleteSetup(item.id)}>
                 <Text style={{ color: "red", marginTop: 10 }}>Delete ❌</Text>

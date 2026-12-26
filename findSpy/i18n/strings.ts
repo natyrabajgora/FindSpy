@@ -84,6 +84,61 @@ export const strings = {
     sq: "Kyqja nuk shkoi. Provo prap.",
     en: "That didn't work. Try again.",
   },
+
+  // Rregullimi i lojes
+  gameSetup: { sq: "Rregullo lojen", en: "Game setup" },
+  players: { sq: "Lojtaret", en: "Players" },
+  spies: { sq: "Spiunat", en: "Spies" },
+  duration: { sq: "Koha", en: "Time" },
+  minutes: { sq: "{count} min", en: "{count} min" },
+  category: { sq: "Kategoria", en: "Category" },
+  places: { sq: "Vende", en: "Places" },
+  food: { sq: "Ushqime", en: "Food" },
+  sports: { sq: "Sporte", en: "Sports" },
+  more: { sq: "Shto: {name}", en: "More: {name}" },
+  less: { sq: "Hiq: {name}", en: "Fewer: {name}" },
+  namesAndPhotos: { sq: "Emrat dhe fotot (nese doni)", en: "Names and photos (optional)" },
+  playerNumber: { sq: "Lojtari {number}", en: "Player {number}" },
+  takePhoto: { sq: "Bane nje foto", en: "Take a photo" },
+  choosePhoto: { sq: "Zgjidhe nje foto", en: "Choose a photo" },
+  cameraDenied: {
+    sq: "Lejo kameren te cilesimet e telefonit qe me ba foto.",
+    en: "Allow camera access in your phone settings to take photos.",
+  },
+  photoFailed: { sq: "Fotoja nuk u hap. Provo prap.", en: "Couldn't open the photo. Try again." },
+  startGame: { sq: "Fillo lojen", en: "Start game" },
+  saveSetup: { sq: "Rujte kete loje", en: "Save this setup" },
+  savedSetups: { sq: "Lojnat e rujtuna", en: "Saved setups" },
+
+  // Kartat dhe koha
+  takePhone: { sq: "Merre telefonin", en: "Take the phone" },
+  tapToSee: { sq: "Preke karten kur je vetem ti tu e pa", en: "Tap when only you can see the screen" },
+  showCard: { sq: "Shihe karten", en: "Show card" },
+  secretWord: { sq: "Fjala sekrete", en: "Secret word" },
+  secretWordHint: { sq: "Gjeje kush asht spiuni.", en: "Find out who the spy is." },
+  youAreSpy: { sq: "Ti je spiuni", en: "You are the spy" },
+  youAreSpyHint: {
+    sq: "Merre vesh fjalen pa u hetu.",
+    en: "Work out the word without getting caught.",
+  },
+  hideAndPass: { sq: "Mshefe dhe jepja tjetrit", en: "Hide and pass on" },
+  hideAndStart: { sq: "Mshefe dhe nise kohen", en: "Hide and start the timer" },
+  discussionHint: {
+    sq: "Pyetni njeni-tjetrin dhe gjejeni spiunin.",
+    en: "Question each other and find the spy.",
+  },
+  leaveTitle: { sq: "Me e nderpre lojen?", en: "Leave this game?" },
+  leaveMessage: { sq: "Kjo loje nuk rujtet.", en: "This round will be lost." },
+  leave: { sq: "Nderpreje", en: "Leave" },
+
+  // Fundi i lojes
+  gameOver: { sq: "Loja u kry", en: "Game over" },
+  theSpy: { sq: "Spiuni", en: "The spy" },
+  theSpies: { sq: "Spiunat", en: "The spies" },
+  revealSpy: { sq: "Tregoje spiunin", en: "Reveal the spy" },
+  playAgain: { sq: "Edhe nje here", en: "Play again" },
+  changeSetup: { sq: "Nderro lojen", en: "Change setup" },
+  home: { sq: "Ballina", en: "Home" },
 } satisfies Record<string, Record<Language, string>>;
 
 export type StringKey = keyof typeof strings;

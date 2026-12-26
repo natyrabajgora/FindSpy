@@ -1,140 +1,92 @@
-# 🎮 **FindSpy – Multiplayer Spy Game**
+# 🎮 FindSpy
 
-## 📘 **Project Overview**
-
-**FindSpy** është një aplikacion mobil ndërtuar me **React Native** dhe **Expo**, që simolon një lojë interaktive të tipit “Spy”.  
-Lojtarët zgjedhin numrin e pjesëmarrësve dhe spiunëve, secili merr një rol përkatës, dhe në fund zbulohet kush është spiuni.  
-Qëllimi kryesor është të krijohet një përvojë argëtuese ndërvepruese me një ndërfaqe të thjeshtë, intuitive dhe të përshtatshme për pajisje mobile.
+**FindSpy** asht loje per shoqni me **React Native** dhe **Expo**. Luhet me nje telefon qe kalon prej dore ne dore, me 3 deri 8 lojtare. Krejt e shohin fjalen sekrete perveq spiunit, dhe grupi duhet me e gjete kush asht.
 
 ---
 
-## 🎯 **Objectives**
+## 🎯 Qellimet
 
-- Zhvillimi i një aplikacioni me **React Native** dhe **Expo** për platforma mobile (Android/iOS).  
-- Përdorimi i **state management** me React Hooks.  
-- Implementimi i **navigimit ndërfaqësor** me `expo-router`.  
-- Testimi i konceptit të lojës përmes një rrjedhe të qartë dhe funksionale të ekraneve.
-
----
-
-## ⚙️ **System Features**
-
-| Nr | Përshkrimi i Funksionalitetit | Lokacioni në Kod |
-|----|-------------------------------|------------------|
-| 1 | **Home Screen** – Ekrani fillestar me opsionet *New Game*, *Login* dhe *How To Play*. | `app/index.tsx` |
-| 2 | **Setup Screen** – Konfigurimi i lojës (numri i lojtarëve, spiunëve, kategoria, kohëzgjatja). | `app/setup.tsx` |
-| 3 | **Cards Screen** – Pjesa kryesore e lojës ku lojtarët zbulojnë rolin e tyre. | `app/cards.tsx` |
-| 4 | **Reveal Screen** – Shfaq spiunin në fund të lojës dhe mundëson fillimin e një loje të re. | `app/reveal.tsx` |
-| 5 | **Login Screen** – Mock-login për demonstrim të funksionalitetit të autentikimit. | `app/login.tsx` |
+- Aplikacion mobil per Android dhe iOS me **React Native** dhe **Expo**.
+- **State management** me React Hooks dhe Context.
+- **Navigim** me `expo-router`.
+- **CRUD** dhe **autentikim** me Firebase.
 
 ---
 
-## 🧭 **Game Flow**
+## 🧭 Si shkon loja
 
-### 1️⃣ Home Screen
-- Hapet kur ekzekutohet aplikacioni.  
-- Shfaq ilustrimin e lojës, titullin dhe përshkrimin përmbledhës.  
-- Butonat kryesorë:
-  - *NEW GAME* → dërgon përdoruesin në ekranin e konfigurimit.  
-  - *LOG IN* → placeholder për versionet e ardhshme.  
-  - *HOW TO PLAY* → dërgon në ekranin e udhëzimeve.  
-- Navigimi realizohet me `router.push()` nga `expo-router`.
+1. **Hyrja:** kyqu, krijo llogari, ose vazhdo si mysafir.
+2. **Rregullimi:** zgjidhen lojtaret (3-8), spiunat (1-3), koha (1-10 min) dhe kategoria. Emrat dhe fotot jane me deshire.
+3. **Kartat:** secili e merr telefonin dhe e sheh veq karten e vet.
+4. **Koha:** lojtaret i bajne pytje njeni-tjetrit. Kur kryhet koha, hapet votimi. Mundet me u votu edhe ma heret.
+5. **Votimi:** grupi merret vesh dhe akuzon aq lojtare sa ka spiuna. Nese e ka gabim, fitojne spiunat.
+6. **Shansi i fundit:** spiuni i zane e zgjedh nje fjale. Nese e qellon, prap fiton. Nese jo, fiton grupi.
+7. **Edhe nje here:** loja e re nis me te njejtit emra dhe me fjale tjeter.
 
-### 2️⃣ Setup Screen
-- Lojtari zgjedh:
-  - Numrin e lojtarëve (3–8)
-  - Numrin e spiunëve (1–3)
-  - Kategorinë e fjalëve
-  - Kohëzgjatjen e lojës  
-- Përdoren komponente interaktive (`TouchableOpacity`, `useState`) për përzgjedhje dinamike.  
-- Butoni *Start Game ▶* e dërgon lojtarin te ekrani i kartave (`/cards`) duke kaluar parametrat përmes URL-së.
-
-#### CRUD me Firebase jane shtuar ne fazen e dyt
-
-Në projekt është përdorur **Firebase Firestore** për të realizuar plotësisht operacionet CRUD:
-
-- **CREATE** → Në *Setup Screen*, konfigurimet e lojës ruhen në koleksionin `setups` përmes `addDoc()`.
-- **READ** → Në *Saved Setups Screen*, të dhënat lexohen në kohë reale me `onSnapshot()`, duke reflektuar çdo ndryshim pa rifreskim manual.
-- **UPDATE** → Përmes ekranit *Edit*, përdoruesi mund të përditësojë një setup ekzistues përmes `updateDoc()`.
-- **DELETE** → Në *Saved Setups Screen*, elementet mund të fshihen përmes `deleteDoc()`.
-
-Komponentët përdorin **useState** dhe **useEffect** për menaxhimin e gjendjes dhe sinkronizimin me Firestore.  
-
-
-### 3️⃣ Cards Screen
-- Çdo lojtar shikon kartën e vet:
-  - Nëse është **Spy**, shfaqet fjala *Spy* me ngjyrë të kuqe.  
-  - Nëse **nuk është Spy**, shfaqet fjala sekrete (e përbashkët për të tjerët).  
-- Lojtarët kalojnë në rend me *Next Player*.  
-- Pas lojtarit të fundit, del opsioni *Reveal Spy*.  
-- Përdoren `useLocalSearchParams`, `useMemo` dhe `useState` për menaxhim të parametrave dhe gjendjes së lojës.
-
-### 4️⃣ Reveal Screen
-- Ekrani përfundimtar i lojës.  
-- Shfaq spiunin (“The Spy is...”) dhe ofron butonin *Start New Game* që kthen përdoruesin në faqen fillestare.
-
-### ⏳ Duration (Timer)
-
-- Koha e lojës zgjidhet në *Setup Screen*.
-- Një **countdown** nis automatikisht gjatë lojës.
-- Kur timer-i mbaron, loja përfundon.
-- Menaxhohet me `useState` dhe `useEffect`.
-
-### 5️⃣ Login Screen
-- Implementim bazë i inputeve për emër përdoruesi dhe fjalëkalim.  
-- Përdoret për demonstrim të validimit dhe menaxhimit të inputeve.
-
-Në këtë fazë e dyt është implementuar një sistem i plotë autentifikimi që përfshin:
-
-- **Login me Email/Password**
-- **Regjistrim të përdoruesit me Email/Password**
-- **Google OAuth Login** përmes `expo-auth-session`
-- **Validim të inputeve të formularit**
-- **Error handling me mesazhe të qarta për përdoruesin**
-- **Redirect automatik pas login-it** në Home Screen
-- **Logout i përdoruesit** përmes `signOut(auth)`
-- **Menaxhim global i përdoruesit** me `AuthContext` dhe `onAuthStateChanged`
-
+| Numri i lojtareve | Ma se shumti spiuna |
+|---|---|
+| 3-4 | 1 |
+| 5-6 | 2 |
+| 7-8 | 3 |
 
 ---
 
-## 🧩 **Technologies Used**
+## ⚙️ Qka ka aplikacioni
 
-**React Native**
+| Funksionaliteti | Ku asht ne kod |
+|---|---|
+| Ballina, me nderrim te gjuhes dhe dalje prej llogarise | `app/index.tsx` |
+| Kyqja, krijimi i llogarise dhe hyrja si mysafir | `app/login.tsx`, `context/AuthContext.tsx` |
+| Rregullimi i lojes, emrat dhe fotot | `app/setup.tsx` |
+| Kartat dhe koha | `app/cards.tsx` |
+| Votimi, shansi i fundit dhe fituesi | `app/vote.tsx`, `app/guess.tsx`, `app/reveal.tsx` |
+| Lojnat e rujtuna (CRUD) | `app/saved-setups.tsx`, `app/edit.tsx`, `lib/setups.ts` |
+| Shqip dhe anglisht | `i18n/strings.ts`, `context/LanguageContext.tsx` |
+| Njoftimi ditor | `app/_layout.tsx` |
 
-- Expo 
-- JavaScript/TypeScript
-- Expo Router 
-- React Hooks
+Pershkrimi i kodit asht te [findSpy/README.md](findSpy/README.md).
 
 ---
 
-## 👥 **Development Team**
+## 🔐 Firebase
+
+Lojnat e rujtuna jane ne koleksionin `setups` te Firestore, dhe secila e ka `ownerId` te perdoruesit qe e ka rujt.
+
+- **CREATE:** `addDoc()` te ekrani i rregullimit
+- **READ:** `onSnapshot()`, veq lojnat e perdoruesit te kyqun
+- **UPDATE:** `updateDoc()` te ekrani i ndryshimit
+- **DELETE:** `deleteDoc()` te lojnat e rujtuna
+
+**Rregullat duhet me u publiku me dore.** Pa to, privatesia nuk garantohet prej databazes:
+
+1. Hape projektin `findspy-app` te [Firebase Console](https://console.firebase.google.com).
+2. Shko te **Firestore Database > Rules**.
+3. Ngjite permbajtjen e [`findSpy/firestore.rules`](findSpy/firestore.rules) dhe kliko **Publish**.
+
+Lojnat e vjetra nuk kane `ownerId`, prandaj nuk shihen ma ne aplikacion, po nuk jane fshi.
+
+Hyrja me Google asht e fshehun derisa te konfigurohet per telefon (`components/GoogleSignInButton.tsx`).
+
+---
+
+## 🚀 Instalimi
+
+Duhet **Node.js** dhe aplikacioni **Expo Go** ne telefon. Projekti perdor **Expo SDK 54**, prandaj edhe Expo Go duhet me e perkrahe kete version.
+
+```bash
+git clone https://github.com/natyrabajgora/FindSpy.git
+cd FindSpy/findSpy
+npm install
+npm run start
+```
+
+Pastaj skanoje QR kodin me Expo Go. Telefoni dhe kompjuteri duhet me kane ne te njejtin Wi-Fi.
+
+---
+
+## 👥 Ekipi
 
 - Vesa Hadergjonaj
-- Natyra Bajgora 
-- Leon Troni 
-- Erion Troni 
-
----
-
-## 🚀 **Installation & Setup**
-
-### **Kërkesat**
-- Node.js  
-- npm ose yarn  
-- Expo CLI
-
-### **Hapat për nisje**
-```bash
-# Klono repository-n
-git clone https://github.com/username/FindSpy.git
-cd FindSpy
-
-# Instalo varësitë
-npm install
-
-# Nise aplikacionin
-npm run start
-
-
+- Natyra Bajgora
+- Leon Troni
+- Erion Troni

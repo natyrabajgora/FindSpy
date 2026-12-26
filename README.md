@@ -71,7 +71,7 @@ Hyrja me Google asht e fshehun derisa te konfigurohet per telefon (`components/G
 
 ## 🚀 Instalimi
 
-Duhet **Node.js** dhe aplikacioni **Expo Go** ne telefon. Projekti perdor **Expo SDK 54**, prandaj edhe Expo Go duhet me e perkrahe kete version.
+Duhet **Node.js** dhe aplikacioni **Expo Go** ne telefon. Projekti perdor **Expo SDK 58**, prandaj edhe Expo Go duhet me kane per SDK 58 (App Store, ose [expo.dev/go](https://expo.dev/go) per Android). Per Node.js duhet versioni 22.13 e nalt, 24.3 e nalt, ose 26 e nalt.
 
 ```bash
 git clone https://github.com/natyrabajgora/FindSpy.git
@@ -79,6 +79,8 @@ cd FindSpy/findSpy
 npm install
 npm run start
 ```
+
+Ne iPhone duhet me u kyq me te njejten llogari te Expo ne Expo Go dhe ne kompjuter (`npx expo login`).
 
 Pastaj skanoje QR kodin me Expo Go. Telefoni dhe kompjuteri duhet me kane ne te njejtin Wi-Fi.
 
